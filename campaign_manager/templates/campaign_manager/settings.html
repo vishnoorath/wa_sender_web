@@ -1,0 +1,46 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Global Settings</h2>
+    </div>
+
+    <form method="post" action="{% url 'campaign_manager:settings' %}">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="auth_key">MSG91 Auth Key</label>
+            <input type="password" id="auth_key" name="auth_key" value="{{ auth_key }}" placeholder="Enter your MSG91 Auth Key" required>
+            <small style="color: #666; font-size: 0.85rem;">Your auth key is stored securely and never displayed.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="integrated_number">Integrated Number</label>
+            <input type="text" id="integrated_number" name="integrated_number" value="{{ integrated_number }}" placeholder="919326632361" required>
+            <small style="color: #666; font-size: 0.85rem;">The WhatsApp number registered with MSG91.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">API Configuration Reference</h2>
+    </div>
+    <table>
+        <tr>
+            <th>Setting</th>
+            <th>Value</th>
+        </tr>
+        <tr>
+            <td>Endpoint</td>
+            <td><code>https://control.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/</code></td>
+        </tr>
+        <tr>
+            <td>Content Type</td>
+            <td><code>template</code></td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

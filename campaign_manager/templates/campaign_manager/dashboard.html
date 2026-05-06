@@ -1,0 +1,73 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_campaigns }}</div>
+        <div class="stat-label">Total Campaigns</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ active_campaigns }}</div>
+        <div class="stat-label">Active Campaigns</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ completed_campaigns }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Campaigns</h2>
+        <a href="{% url 'campaign_manager:campaign_create' %}" class="btn btn-primary">Create Campaign</a>
+    </div>
+
+    {% if not has_auth_key %}
+    <div class="alert alert-warning">
+        <strong>Setup Required:</strong> Please configure your MSG91 Auth Key in <a href="{% url 'campaign_manager:settings' %}">Settings</a> before sending messages.
+    </div>
+    {% endif %}
+
+    {% if campaigns %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Recipients</th>
+                <th>Progress</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for campaign in campaigns %}
+            <tr>
+                <td><a href="{% url 'campaign_manager:campaign_detail' campaign.id %}">{{ campaign.name }}</a></td>
+                <td><span class="status-badge status-{{ campaign.status }}">{{ campaign.get_status_display }}</span></td>
+                <td>{{ campaign.total_recipients }}</td>
+                <td>
+                    {% if campaign.total_recipients > 0 %}
+                        {% load campaign_extras %}
+{% widthratio campaign.processed_count campaign.total_recipients 100 as progress %}
+<div class="progress-bar">
+    <div class="progress-fill" style="width: {{ progress }}%"></div>
+</div>
+                        <small>{{ campaign.success_count }} success / {{ campaign.failure_count }} failed</small>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>{{ campaign.created_at|date:"M d, Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'campaign_manager:campaign_detail' campaign.id %}" class="btn btn-sm btn-secondary">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 2rem; color: #999;">No campaigns yet. Create your first campaign to get started.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="steps">
+    <div class="step completed">1. Upload CSV</div>
+    <div class="step active">2. Map Columns</div>
+    <div class="step">3. Template Mapping</div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Map CSV Columns - {{ campaign.name }}</h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="phone_column">Phone Number Column *</label>
+            <select id="phone_column" name="phone_column" required>
+                <option value="">-- Select Column --</option>
+                {% for header in headers %}
+                <option value="{{ header }}" {% if campaign.column_mapping.phone_number == header %}selected{% endif %}>{{ header }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="language_column">Language Column</label>
+            <select id="language_column" name="language_column">
+                <option value="">-- None --</option>
+                {% for header in headers %}
+                <option value="{{ header }}" {% if campaign.column_mapping.language == header %}selected{% endif %}>{{ header }}</option>
+                {% endfor %}
+            </select>
+            <small style="color: #666; font-size: 0.85rem;">Select the column containing language codes (AS, BN, EN, GU, HI, KA, ML, MR, OR, PA, TA, TE, UR)</small>
+        </div>
+
+        <div class="form-group">
+            <label for="name_column">Name Column</label>
+            <select id="name_column" name="name_column">
+                <option value="">-- None --</option>
+                {% for header in headers %}
+                <option value="{{ header }}" {% if campaign.column_mapping.name == header %}selected{% endif %}>{{ header }}</option>
+                {% endfor %}
+            </select>
+            <small style="color: #666; font-size: 0.85rem;">Select the column containing recipient names</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save & Continue</button>
+        <a href="{% url 'campaign_manager:campaign_upload_csv' campaign.id %}" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+{% endblock %}

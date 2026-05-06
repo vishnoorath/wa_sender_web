@@ -1,0 +1,126 @@
+{% extends 'campaign_manager/base.html' %}
+{% load campaign_extras %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Edit Campaign: {{ campaign.name }}</h2>
+    </div>
+
+    <form method="post" style="margin-bottom: 2rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="name">
+        <h3>Campaign Name</h3>
+        <div class="form-group">
+            <input type="text" name="name" value="{{ campaign.name }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Name</button>
+    </form>
+
+    <hr style="margin: 1.5rem 0;">
+
+    <form method="post" enctype="multipart/form-data" style="margin-bottom: 2rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="csv">
+        <h3>Upload New CSV File</h3>
+        {% if campaign.csv_file %}
+        <p style="color: #666; margin-bottom: 1rem;">Current file: {{ campaign.csv_file.name }}</p>
+        {% endif %}
+        <div class="form-group">
+            <input type="file" name="csv_file" accept=".csv">
+        </div>
+        <p style="color: #666; font-size: 0.85rem; margin-bottom: 1rem;">Uploading a new CSV will reset column and template mappings.</p>
+        <button type="submit" class="btn btn-secondary">Upload CSV</button>
+    </form>
+
+    {% if campaign.csv_file and headers %}
+    <hr style="margin: 1.5rem 0;">
+
+    <form method="post" style="margin-bottom: 2rem;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="mapping">
+        <h3>Column Mapping</h3>
+        <div class="form-group">
+            <label for="phone_column">Phone Number Column *</label>
+            <select id="phone_column" name="phone_column" required>
+                <option value="">-- Select Column --</option>
+                {% for header in headers %}
+                <option value="{{ header }}" {% if campaign.column_mapping.phone_number == header %}selected{% endif %}>{{ header }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="language_column">Language Column</label>
+            <select id="language_column" name="language_column">
+                <option value="">-- None --</option>
+                {% for header in headers %}
+                <option value="{{ header }}" {% if campaign.column_mapping.language == header %}selected{% endif %}>{{ header }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="name_column">Name Column</label>
+            <select id="name_column" name="name_column">
+                <option value="">-- None --</option>
+                {% for header in headers %}
+                <option value="{{ header }}" {% if campaign.column_mapping.name == header %}selected{% endif %}>{{ header }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">Save Mapping</button>
+    </form>
+    {% endif %}
+
+    {% if campaign.column_mapping and campaign.column_mapping.phone_number %}
+    <hr style="margin: 1.5rem 0;">
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="templates">
+        <h3>Template Mapping</h3>
+        <p style="color: #666; margin-bottom: 1rem;">Languages found in CSV:
+            {% for lang in languages %}{{ lang }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+
+        {% for lang in languages %}
+        <fieldset style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+            <legend style="font-weight: 600; padding: 0 0.5rem;">Language: {{ lang }}</legend>
+            <div class="form-group">
+                <label for="template_name_{{ lang }}">Template Name *</label>
+                <input type="text" id="template_name_{{ lang }}" name="template_name_{{ lang }}"
+                       value="{{ campaign.template_mapping|get_item:lang|get_item:'template_name' }}"
+                       placeholder="e.g., summer_sale_gu" required>
+            </div>
+            <div class="form-group">
+                <label>Media Type</label>
+                <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="media_type_{{ lang }}" value="image"
+                               {% if campaign.template_mapping|get_item:lang|get_item:'media_type' == 'image' or not campaign.template_mapping|get_item:lang|get_item:'media_type' %}checked{% endif %}>
+                        Image
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="media_type_{{ lang }}" value="video"
+                               {% if campaign.template_mapping|get_item:lang|get_item:'media_type' == 'video' %}checked{% endif %}>
+                        Video
+                    </label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="media_url_{{ lang }}">Media URL</label>
+                <input type="url" id="media_url_{{ lang }}" name="media_url_{{ lang }}"
+                       value="{{ campaign.template_mapping|get_item:lang|get_item:'media_url' }}"
+                       placeholder="https://example.com/image.jpg">
+            </div>
+        </fieldset>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Save Templates & Complete</button>
+    </form>
+    {% endif %}
+
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'campaign_manager:campaign_detail' campaign.id %}" class="btn btn-secondary">Back to Campaign</a>
+    </div>
+</div>
+{% endblock %}

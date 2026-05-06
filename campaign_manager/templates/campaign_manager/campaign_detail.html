@@ -1,0 +1,135 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Campaign: {{ campaign.name }}</h2>
+        <span class="status-badge status-{{ campaign.status }}">{{ campaign.get_status_display }}</span>
+    </div>
+
+    {% if campaign.status == 'ready' %}
+    <form method="post" action="{% url 'campaign_manager:campaign_start' campaign.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Start Campaign</button>
+    </form>
+    {% endif %}
+
+    {% if campaign.status == 'running' %}
+    <form method="post" action="{% url 'campaign_manager:campaign_stop' campaign.id %}" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Stop Campaign</button>
+    </form>
+    {% endif %}
+
+    {% if campaign.status != 'running' %}
+    <a href="{% url 'campaign_manager:campaign_edit' campaign.id %}" class="btn btn-secondary">Edit Campaign</a>
+    {% endif %}
+
+    <a href="{% url 'campaign_manager:campaign_export_logs' campaign.id %}" class="btn btn-secondary">Export Logs</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ campaign.total_recipients }}</div>
+        <div class="stat-label">Total Recipients</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ campaign.processed_count }}</div>
+        <div class="stat-label">Processed</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ campaign.success_count }}</div>
+        <div class="stat-label">Success</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ campaign.failure_count }}</div>
+        <div class="stat-label">Failed</div>
+    </div>
+</div>
+
+{% if campaign.total_recipients > 0 %}
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Progress</h3>
+    </div>
+    <div class="progress-bar" style="height: 30px;">
+        <div class="progress-fill" id="progress-bar" style="width: {{ campaign.progress }}%"></div>
+    </div>
+    <p style="text-align: center; margin-top: 0.5rem;"><span id="progress-text">{{ campaign.progress|floatformat:1 }}%</span> complete</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Recent Recipients</h3>
+    </div>
+    {% if recipients %}
+    <table>
+        <thead>
+            <tr>
+                <th>Phone</th>
+                <th>Language</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for recipient in recipients %}
+            <tr>
+                <td>{{ recipient.phone_number }}</td>
+                <td>{{ recipient.get_language_display }}</td>
+                <td>{{ recipient.full_name|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 2rem; color: #999;">No recipients loaded yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Recent Message Logs</h3>
+    </div>
+    {% if recent_logs %}
+    <table>
+        <thead>
+            <tr>
+                <th>Phone</th>
+                <th>Status</th>
+                <th>Error</th>
+                <th>Sent At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in recent_logs %}
+            <tr>
+                <td>{{ log.recipient.phone_number }}</td>
+                <td><span class="status-badge status-{{ log.status }}">{{ log.get_status_display }}</span></td>
+                <td>{{ log.error_message|default:"-" }}</td>
+                <td>{{ log.sent_at|date:"M d, H:i:s"|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 2rem; color: #999;">No messages sent yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if campaign.status == 'running' %}
+// Auto-refresh status for running campaigns
+setInterval(function() {
+    fetch('{% url 'campaign_manager:campaign_status_api' campaign.id %}')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('progress-bar').style.width = data.progress + '%';
+            document.getElementById('progress-text').textContent = data.progress.toFixed(1) + '%';
+        });
+}, 2000);
+{% endif %}
+</script>
+{% endblock %}

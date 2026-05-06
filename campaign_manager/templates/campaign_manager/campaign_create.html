@@ -1,0 +1,20 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Create New Campaign</h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name">Campaign Name</label>
+            <input type="text" id="name" name="name" placeholder="e.g., Summer Sale 2024" required autofocus>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create Campaign</button>
+        <a href="{% url 'campaign_manager:campaign_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

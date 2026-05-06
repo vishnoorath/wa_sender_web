@@ -1,0 +1,48 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Upload CSV - {{ campaign.name }}</h2>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="csv_file">CSV File</label>
+            <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+            <p>Drag and drop your CSV file here, or click to browse</p>
+        </div>
+
+        <div style="margin-top: 1rem;">
+            <h3>Expected CSV Format</h3>
+            <table style="font-size: 0.9rem;">
+                <tr><th>Column</th><th>Required</th><th>Description</th></tr>
+                <tr><td>PhoneNumber</td><td>Yes</td><td>10-digit Indian mobile number</td></tr>
+                <tr><td>PreferredLanguage</td><td>No</td><td>Language code (GU, HI, MR, ML, EN)</td></tr>
+                <tr><td>SPFullName</td><td>No</td><td>Recipient name for personalization</td></tr>
+            </table>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Upload & Continue</button>
+        <a href="{% url 'campaign_manager:campaign_detail' campaign.id %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('dropzone').addEventListener('click', function() {
+    document.getElementById('csv_file').click();
+});
+
+document.getElementById('csv_file').addEventListener('change', function() {
+    if (this.files.length > 0) {
+        document.getElementById('dropzone').innerHTML = '<p>Selected: ' + this.files[0].name + '</p>';
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,2 @@
+# Persistent SQLite database storage
+# This directory is volume-mapped in docker-compose.yml

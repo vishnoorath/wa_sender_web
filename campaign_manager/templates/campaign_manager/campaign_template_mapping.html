@@ -1,0 +1,62 @@
+{% extends 'campaign_manager/base.html' %}
+{% load campaign_extras %}
+
+{% block content %}
+<div class="steps">
+    <div class="step completed">1. Upload CSV</div>
+    <div class="step completed">2. Map Columns</div>
+    <div class="step active">3. Template Mapping</div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Template Mapping - {{ campaign.name }}</h2>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <p style="margin-bottom: 1.5rem;">Configure MSG91 template for each language found in your CSV:</p>
+
+        {% for lang in languages %}
+        <fieldset style="border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+            <legend style="font-weight: 600; padding: 0 0.5rem;">Language: {{ lang }}</legend>
+
+            <div class="form-group">
+                <label for="template_name_{{ lang }}">Template Name *</label>
+                <input type="text" id="template_name_{{ lang }}" name="template_name_{{ lang }}"
+                       value="{{ campaign.template_mapping|get_item:lang|get_item:'template_name' }}"
+                       placeholder="e.g., summer_sale_gu" required>
+                <small style="color: #666; font-size: 0.85rem;">The exact name of the template registered in MSG91</small>
+            </div>
+
+            <div class="form-group">
+                <label>Media Type</label>
+                <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="media_type_{{ lang }}" value="image"
+                               {% if campaign.template_mapping|get_item:lang|get_item:'media_type' == 'image' or not campaign.template_mapping|get_item:lang|get_item:'media_type' %}checked{% endif %}>
+                        Image
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="media_type_{{ lang }}" value="video"
+                               {% if campaign.template_mapping|get_item:lang|get_item:'media_type' == 'video' %}checked{% endif %}>
+                        Video
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="media_url_{{ lang }}">Media URL (Header Image/Video)</label>
+                <input type="url" id="media_url_{{ lang }}" name="media_url_{{ lang }}"
+                       value="{{ campaign.template_mapping|get_item:lang|get_item:'media_url' }}"
+                       placeholder="https://example.com/image.jpg">
+                <small style="color: #666; font-size: 0.85rem;">Full URL to image (JPG, PNG) or video (MP4) file</small>
+            </div>
+        </fieldset>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary">Save & Complete</button>
+        <a href="{% url 'campaign_manager:campaign_map_columns' campaign.id %}" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+{% endblock %}

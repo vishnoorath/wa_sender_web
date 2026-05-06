@@ -1,0 +1,47 @@
+{% extends 'campaign_manager/base.html' %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">All Campaigns</h2>
+        <a href="{% url 'campaign_manager:campaign_create' %}" class="btn btn-primary">Create Campaign</a>
+    </div>
+
+    {% if campaigns %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Recipients</th>
+                <th>Success</th>
+                <th>Failed</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for campaign in campaigns %}
+            <tr>
+                <td><a href="{% url 'campaign_manager:campaign_detail' campaign.id %}">{{ campaign.name }}</a></td>
+                <td><span class="status-badge status-{{ campaign.status }}">{{ campaign.get_status_display }}</span></td>
+                <td>{{ campaign.total_recipients }}</td>
+                <td>{{ campaign.success_count }}</td>
+                <td>{{ campaign.failure_count }}</td>
+                <td>{{ campaign.created_at|date:"M d, Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'campaign_manager:campaign_detail' campaign.id %}" class="btn btn-sm btn-secondary">View</a>
+                    <form method="post" action="{% url 'campaign_manager:campaign_delete' campaign.id %}" style="display: inline;" onsubmit="return confirm('Delete this campaign?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; padding: 2rem; color: #999;">No campaigns found. Create your first campaign.</p>
+    {% endif %}
+</div>
+{% endblock %}
